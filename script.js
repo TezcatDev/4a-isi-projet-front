@@ -1,6 +1,3 @@
-const MODE_TEST = true
-
-
 // *************************************
 // Configuration de l'API et des routes 
 // *************************************
@@ -168,22 +165,6 @@ async function chargerCatalogue() {
     }
     catch (err) {
         erreurCatalogue = `Impossible de charger le catalogue : ${err.message}`;
-    }
-    if (MODE_TEST) {
-        const produitsTest = [
-            { id: 1, nom: 'Burger classique', prix: 6.5, description: 'Steak, cheddar, salade.', disponible: true },
-            { id: 2, nom: 'Frites', prix: 2.5, description: 'Portion de frites.', disponible: true },
-            { id: 3, nom: 'Salade césar', prix: 6, description: 'Poulet, parmesan.', disponible: false }
-        ];
-        const menusTest = [
-            { id: 1, nom: 'Menu Burger', prix: 9, description: 'Burger, frites et boisson.', disponible: true, contenu: ['Burger classique', 'Frites', 'Boisson'] },
-            { id: 2, nom: 'Menu Salade', prix: 8.5, description: 'Salade, dessert et boisson.', disponible: false, contenu: ['Salade césar', 'Brownie', 'Boisson'] }
-        ];
-        catalogue.produits = produitsTest.map(normaliser);
-        catalogue.menus = menusTest.map(normaliser);
-        erreurCatalogue = '';
-        afficherCatalogue();
-        return;
     }
     afficherCatalogue();
 }
