@@ -2,16 +2,17 @@
 // Configuration de l'API et des routes 
 // *************************************
 
-const API_URL = '/api'
+const API_URL = 'http://127.0.0.1:8000'
 const ROUTES = {
     produits: '/products',   // "GET" liste des produits
     menus: '/menus',  // "GET" liste des menus
-    connexion: '/auth/register',  //"POST" {nom, mdp}
-    inscription: '/auth/login',  //"POST" {nom, mdp}
+    connexion: '/auth/login',  //"POST" {nom, mdp}
+    inscription: '/auth/register',  //"POST" {nom, mdp}
     deconnection: '/auth/logout', //"POST"
     changerMdp: '/auth/changer-pwd', // "POST" {ancienMdp, nouveauMdp}
     commandes: '/orders'    //"POST" {lignes: [{type, id, quantite}]}
 }
+const MPD_LONGUEUR_MIN = 8;
 
 // Fonction qui normalise les produits / menus pour faire la mise en page
 function normaliser(item) {
@@ -414,7 +415,7 @@ function gererConnexion({ formId, nomId, mpdId, msgId, route }) {
             $(formId).closest('dialog').close();
             connecter(reponse?.nom ?? nom, reponse?.token);
 
-            if (reponse?.doitChnagerMdp) {
+            if (reponse?.doitChangerMdp) {
                 sessionStorage.setItem('doitChangerMdp', '1');
                 ouvrirChangementMdp();
             }
@@ -423,7 +424,7 @@ function gererConnexion({ formId, nomId, mpdId, msgId, route }) {
             }
         }
         catch (err) {
-            message.textContext = err.message;
+            message.textContent = err.message;
         }
         finally {
             if (bouton) {
@@ -438,7 +439,7 @@ gererConnexion({ formId: 'form-connexion', nomId: 'connexion-nom', mpdId: 'conne
 $('form-inscription').addEventListener('submit', async (e) => {
     e.preventDefault();
     const nom = $('inscription-nom').value.trim();
-    const message = $('msg-incription');
+    const message = $('msg-inscription');
     if (!nom) {
         message.textContent = "Renseignez le nom d'utilisateur";
         return;
