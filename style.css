@@ -1,0 +1,339 @@
+body{
+    margin : 0;
+    background-color: #faf8f5;
+    color: #1f1f1f;
+}
+
+
+/* --- TOP BAR --- */
+
+.topbar{  /* Organise la bar d'entête en ligne avec une barre inférieur pour séparer*/
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #ddd6cc;
+}
+
+.topbar h1{  /* Met en forme le titre*/
+    margin:0;
+    font-size: 20px;
+}
+
+.topbar nav{ /* Aligne les ongmet menu et produit et pousse le bouton panier tout à droite*/
+    display: flex;
+    gap: 4px;
+    margin-right: auto;
+}
+
+.btn-bar{ /* Donne une apparence au bouton qui s'assombrissent au survol de la souris*/
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid #ddd6cc;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1f1f1f;
+}
+
+.btn-bar:hover{
+    background: #faf8f5;
+}
+
+.onglet{ /* Stylise les onglets de navigation*/
+    padding: 8px 14px;
+    border : none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: #6b6b6b;
+}
+
+.onglet[aria-selected="true"]{ /* aria-selected permet de mettre en évidence l'onglet selectionné*/
+    color: #1f1f1f;
+    border-bottom-color: #b3261e;
+    font-weight: 600;
+}
+
+/* --- CATALOGUE DE PRODUITS - MENUS --- */
+
+main{ /*Centre le contenu de la page */
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+}
+
+.grille{  /*Dispose les carte sous forme de grille responsive */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.carte{ /*Creation des boites qui sont ajoutées dans la grille */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    text-align: left;
+    border: 1px solid #ddd6cc;
+    border-radius: 10px;
+    background: #ffffff;
+    color: inherit;
+}
+
+.carte:hover{
+    border-color: #b3261e;
+}
+
+.carte h3{ /* Hierarchisation de l'intérieur des cartes*/
+    margin: 0;
+    font-size: 17px;
+}
+
+.carte p{
+    margin: 0;
+    color: #6b6b6b;
+    font-size: 15px;
+    flex: 1;
+}
+
+.carte .pied{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+}
+
+.carte .statut{
+    font-size: 13px;
+    font-weight: 500;
+    color: #1d6b34;
+}
+
+.carte.indispo{
+    opacity: .6;
+}
+
+.carte.indispo .statut{
+    color: #b3261e;
+}
+
+/* --- POP UP --- */
+
+dialog{ /* Défini l'affichages des fenêtre modal (pop up) */
+    width: 92vw; /*92% de la largeur de la fenêtre*/
+    max-width: 440px;
+    border: none;
+    border-radius: 12px;
+    color: #1f1f1f;
+}
+
+.modal { /* Créer l'espacement intérieur du pop up + posion repère du bouton fermer  */
+    position : relative;
+    padding: 24px;
+}
+
+.modal h2{ /* Garde de la place pour mettre le bouton fermer zt garde de la place à droite du filtre*/
+    margin: 0 32px 12px 0;
+    font-size: 20px;
+}
+
+.fermer{
+    position: absolute;
+    top: 10px;
+    right: 13px;
+    border: none;
+    background: none;
+    font-size: 26px;
+    line-height: 1;
+    color: #6b6b6b;
+}
+
+.champs{ /* Orgenise et aligne verticalement les groupe label + chmps de saisies */
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 14px;
+}
+.champs input{
+    padding: 9px 11px;
+    border: 1px solid #ddd6cc;
+    border-radius: 6px;
+}
+
+.message{ /* Garde un esoace pour afficher les messages d'erreur */
+    min-height: 17px;
+    margin: 0 0 8px;
+    color: #b3261e;
+    font-size: 14px;
+}
+
+.btn{ /* Gère l'apparence des boutons*/
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #b3261e;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn:hover:not(:disabled){
+    background: #8c1d17;
+}
+
+.btn:disabled{
+    background: #b9b2a8;
+    cursor: not-allowed;
+}
+
+.btn.secondaire{
+    background: #ffffff;
+    color: #1f1f1f;
+    border: 1px solid #ddd6cc;
+}
+
+.btn.secondaire:hover:not(:disabled){
+    background: #faf8f5;
+}
+
+.bas{ /* Mise en forme du texte et du lien de fin de pop up */
+    margin: 16px 0 0;
+    text-align: center;
+    font-size: 15px;
+    color: #6b6b6b;
+}
+
+.lien{
+    border: none;
+    background: none;
+    color: #b3261e;
+    text-decoration: underline;
+}
+
+.contenu-menu{ /* Met en forme la liste des éléments d'un menu + boutons de qunatité + affichage centré de la quantité et du total*/
+    margin: 0 0 12px;
+    padding-left: 19px;
+    color: #6b6b6b;
+}
+
+.quantite{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.quantite button, .ligne-panier button{
+    width: 32px;
+    height: 32px;
+    border: 1px solid #ddd6cc;
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+.quantite output{
+    min-width: 24px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.total{
+    font-weight: 600;
+}
+
+/* --- PANIER --- */
+
+.list-panier{ /* Enlèle les puces de la liste des articles du panier */
+    list-style: none;
+    margin: 0 0 16px;
+}
+
+.ligne-panier{ /* Les articles du paniers sont séparer en 3 colonnes avec une barre fine au milieu */
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #ddd6cc;
+}
+
+.ligne-panier .nom{ /* Différencie le nom et le type + aliignement des boutons quantité + affichage du prix à droite */
+    font-weight: 600;
+}
+
+.ligne-panier .type{
+    font-size: 13px;
+    color: #6b6b6b;
+}
+
+.ligne-panier .qte-ctrl{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ligne-panier .prix{
+    min-width: 72px;
+    text-align: right;
+}
+
+.actions{ /* Aligne les boutons d'action du panier à droite */
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+/* --- TOAST --- */
+#toast{ /* Positionne une notification flotante centrée au centre et en bas de l'écran*/ 
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 150%);
+    padding: 11px 18px;
+    border-radius: 8px;
+    background: #222222;
+    color: #ffffff;
+    opacity: 0;
+    transition: transform .25s, opacity .25s;
+    z-index: 100;
+}
+
+#toast.visible{ /* Rends la notification visible */
+    transform: translate(-50%,0);
+    opacity: 1;
+}
+
+@media(max-width: 640px){ /* Responsive */
+    .topbar{
+        flex-wrap: wrap;
+    }
+
+    .topbar h1{
+        order: -1;
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce){ /* Retire le tost pour respecter les préférences d'accessibilité liées à la réduction des mouvements*/
+    #toast{
+        transition: none;
+    }
+}
+
+.info {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: #6b6b6b;
+}
+
+.mdp-genere {
+    padding: 12px;
+    border: 1px dashed #b3261e;
+    border-radius: 8px;
+    background: #faf8f5;
+    font-family: monospace;
+    font-size: 20px;
+    text-align: center;
+    user-select: all;
+}
