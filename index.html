@@ -48,23 +48,17 @@
 
     <!--Pop up d'incription-->
     <dialog id="register-modal">
-        <form id="register-form">
+        <form method="dialog">
             <h2>Inscription</h2>
             <label>Nom d'utilisateur :</label><br>
             <input type="text" id="reg-username" required><br>
 
-            <p id="register-error"></p>
+            <label>Mot de passe :</label><br>
+            <input type="password" id="reg-password" required><br>
+
             <button type="submit">Créer un compte</button>
             <button type="button" id="close-register">Fermer</button>
         </form>
-
-        <div id="register-result" hidden>
-            <h2>Compte créé</h2>
-            <p>Votre mot de passe est : <code id="generated-password"></code></p>
-            <p>Notez-le maintenant, il ne sera plus jamais affiché.</p>
-            <button type="button" id="close-register-result">Fermer</button>
-        </div>
-
     </dialog>
 
     <script src="script.js" defer></script>
