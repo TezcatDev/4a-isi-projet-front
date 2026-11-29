@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>POL-Eat-Heck-</title>
+    <title>POL-Eat-Heck</title>
 </head>
 <!-- Les élément aria-* contenu dans le body servent à rendre les éléments de la page compréhensible pour les technologie d'assistance (personnes malvoyantes ou aveugles)-->
 <body>
@@ -13,26 +13,34 @@
         <button type="button" class="btn-bar" id="btn-connexion">Connexion</button>
         <h1>Pol-Eat-Heck</h1>
         <nav role="tablist" aria-label="Catalogue"> <!-- aria-label : donne un nom à l'élément car le texte visible n'est pas explicite -->
-            <button class="onglet" role="tab" id="onglet-produits" aria-selected="true">Produits</button> <!-- aria-selected : Permet de dire si un onglet est ouvert ou non-->
+            <button class="onglet" role="tab" id="onglet-products" aria-selected="true">Produits</button> <!-- aria-selected : Permet de dire si un onglet est ouvert ou non-->
             <button class="onglet" role="tab" id="onglet-menus" aria-selected="false">Menu</button>
         </nav>
+
+        <!-- Visible uniquement pour les admins -->
+        <button type="button" class="btn-bar" id="btn-users" hidden>Comptes</button>
 
         <button type="button" class="btn-bar" id="btn-panier" aria-label="Ouvrir le panier">Panier<span class="badge" id="badge-panier">0</span></button>
     </header>
 
     <main>
+        <!-- Visible uniquement pour les admins : le texte du bouton change selon l'onglet -->
+        <div class="admin-bar" id="admin-bar" hidden>
+            <button type="button" class="btn" id="btn-add-item">Ajouter un produit</button>
+        </div>
+
         <div class="grille" id="catalogue"></div>
     </main>
 
     <!--Pop up de connexion-->
     <dialog id="dialog-connexion" aria-labelledby="titre-connexion"> <!-- Relie la balise à un id pour que le lecteur d'écran annonce le titre de la fenêtre-->
         <form class="modal" id="form-connexion" method="dialog" novalidate>
-            <button type="button" class="fermer" data-fermer aria-label="fermer">&times;</button> <!-- &times; : permet de mettre une croix pour bour le bouton fermer -->
+            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button> <!-- &times; : permet de mettre une croix pour bour le bouton fermer -->
             <h2 id="titre-connexion">Connexion</h2>
             <p class="message" id="msg-connexion" role="alert"></p>
             <div class="champs">
-                <label for="connexion-nom">Nom d'utilisteur</label>
-                <input id="connexion-nom" autocomplete="username" required>
+                <label for="connexion-name">Nom d’utilisateur</label>
+                <input id="connexion-name" autocomplete="username" required>
             </div>
 
             <div class="champs">
@@ -45,15 +53,15 @@
         </form>
     </dialog>
 
-    <!-- Pop up d'inscription avec le mot de passe aléatoire-->
+    <!-- Pop up d'inscription avec le mot de passe aléatoire (généré par l'API)-->
      <dialog id="dialog-inscription" aria-labelledby="titre-inscription">
         <form class="modal" id="form-inscription" method="dialog" novalidate>
             <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
             <h2 id="titre-inscription">Inscription</h2>
             <p class="message" id="msg-inscription" role="alert"></p>
             <div class="champs">
-                <label for="inscription-nom">Nom d’utilisateur</label>
-                <input id="inscription-nom" autocomplete="username" required>
+                <label for="inscription-name">Nom d’utilisateur</label>
+                <input id="inscription-name" autocomplete="username" required>
             </div>
 
             <p class="info">Un mot de passe temporaire vous sera donné après l’inscription.</p>
@@ -102,16 +110,16 @@
     </dialog>
 
     <!--Pop up de produit / menu -->
-    <dialog id="dialog-commande" aria-labelledby="titre-commande">
-        <form class="modal" id="form-commande" method="dialog">
+    <dialog id="dialog-order" aria-labelledby="titre-order">
+        <form class="modal" id="form-order" method="dialog">
             <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button> 
-            <h2 id="titre-commande"></h2>
-            <p id="desc-commande"></p>
-            <ul class="contenu-menu" id="contenu-commande" hidden></ul>
-            <p class="message" id="msg-commande"></p>
-            <div class="quantite">
+            <h2 id="titre-order"></h2>
+            <p id="description-order"></p>
+            <ul class="contenu-menu" id="contenu-order" hidden></ul>
+            <p class="message" id="msg-order"></p>
+            <div class="quantity">
                 <button type="button" id="moins" aria-label="Diminuer la quantité">&minus;</button> <!-- &minus; : permet de mettre le signe - pour réduire la quantiyé-->
-                <output id="qte" aria-live="polite">1</output> <!-- Permet de prévenir que l'onglet va changer dynamiquement-->
+                <output id="quantity" aria-live="polite">1</output> <!-- Permet de prévenir que l'onglet va changer dynamiquement-->
                 <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
             </div>
             <p class="total">Total : <span id="total"></span></p>
@@ -122,15 +130,87 @@
     <!--Pop up du panier -->
     <dialog id="dialog-panier" aria-labelledby="titre-panier">
         <div class="modal">
-            <button type="button" class="fermer" data-fermer aria-label="fermer">&times;</button>
+            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
             <h2 id="titre-panier">Votre panier</h2>
-            <p id="panier-vide">Votre panier est vide. Cliqué sur un produit ou un menu pour l'ajouter</p>
+            <p id="panier-vide">Votre panier est vide. Cliquez sur un produit ou un menu pour l’ajouter.</p>
             <ul class="list-panier" id="list-panier"></ul>
             <p class="total" id="panier-total-ligne">Total : <span id="panier-total"></span></p>
             <div class="actions" id="panier-actions">
                 <button type="button" class="btn secondaire" id="btn-vider">Vider le panier</button>
                 <button type="button" class="btn" id="btn-valider"> Valider la commande</button>
             </div>
+        </div>
+    </dialog>
+
+    <!--ADMIN : pop up de création / modification d'un produit ou d'un menu-->
+    <dialog id="dialog-item" aria-labelledby="titre-item">
+        <form class="modal defile" id="form-item" method="dialog" novalidate>
+            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
+            <h2 id="titre-item"></h2>
+            <p class="message" id="msg-item" role="alert"></p>
+
+            <div class="champs">
+                <label for="item-name">Nom</label>
+                <input id="item-name" maxlength="100" required>
+            </div>
+
+            <div class="champs">
+                <label for="item-description">Description</label>
+                <textarea id="item-description" rows="3"></textarea>
+            </div>
+
+            <div class="champs">
+                <label for="item-price">Prix en euros (ex : 6,50)</label>
+                <input id="item-price" inputmode="decimal" required>
+            </div>
+
+            <!--Seulement à la création : ensuite on utilise le bouton "Stock" de la carte-->
+            <div id="item-stock-champs">
+                <div class="champs">
+                    <label for="item-quantity">Quantité disponible</label>
+                    <input id="item-quantity" type="number" min="0" step="1" value="0">
+                </div>
+                <label class="case" id="item-available-label">
+                    <input type="checkbox" id="item-available" checked> Disponible à la commande
+                </label>
+            </div>
+
+            <!--Seulement pour un menu : produits qui le composent (table menu_product)-->
+            <fieldset class="composition" id="item-composition" hidden>
+                <legend>Produits du menu</legend>
+                <div id="item-composition-liste"></div>
+            </fieldset>
+
+            <button class="btn" style="width:100%">Enregistrer</button>
+        </form>
+    </dialog>
+
+    <!--ADMIN : pop up de mise à jour du stock-->
+    <dialog id="dialog-stock" aria-labelledby="titre-stock">
+        <form class="modal" id="form-stock" method="dialog" novalidate>
+            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
+            <h2 id="titre-stock"></h2>
+            <p class="message" id="msg-stock" role="alert"></p>
+
+            <div class="champs">
+                <label for="stock-quantity">Quantité disponible</label>
+                <input id="stock-quantity" type="number" min="0" step="1" required>
+            </div>
+            <label class="case" id="stock-available-label">
+                <input type="checkbox" id="stock-available"> Disponible à la commande
+            </label>
+
+            <button class="btn" style="width:100%">Enregistrer</button>
+        </form>
+    </dialog>
+
+    <!--ADMIN : liste des comptes (blocage / déblocage)-->
+    <dialog id="dialog-users" aria-labelledby="titre-users">
+        <div class="modal">
+            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
+            <h2 id="titre-users">Comptes utilisateurs</h2>
+            <p class="message" id="msg-users" role="alert"></p>
+            <ul class="users-liste" id="users-liste"></ul>
         </div>
     </dialog>
 

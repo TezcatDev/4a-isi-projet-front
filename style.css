@@ -111,11 +111,11 @@ main{ /*Centre le contenu de la page */
     color: #1d6b34;
 }
 
-.carte.indispo{
+.carte.unavailable{
     opacity: .6;
 }
 
-.carte.indispo .statut{
+.carte.unavailable .statut{
     color: #b3261e;
 }
 
@@ -217,14 +217,14 @@ dialog{ /* Défini l'affichages des fenêtre modal (pop up) */
     color: #6b6b6b;
 }
 
-.quantite{
+.quantity{
     display: flex;
     align-items: center;
     gap: 16px;
     margin: 16px 0;
 }
 
-.quantite button, .ligne-panier button{
+.quantity button, .ligne-panier button{
     width: 32px;
     height: 32px;
     border: 1px solid #ddd6cc;
@@ -232,7 +232,7 @@ dialog{ /* Défini l'affichages des fenêtre modal (pop up) */
     background: #ffffff;
 }
 
-.quantite output{
+.quantity output{
     min-width: 24px;
     text-align: center;
     font-weight: 600;
@@ -258,7 +258,7 @@ dialog{ /* Défini l'affichages des fenêtre modal (pop up) */
     border-bottom: 1px solid #ddd6cc;
 }
 
-.ligne-panier .nom{ /* Différencie le nom et le type + aliignement des boutons quantité + affichage du prix à droite */
+.ligne-panier .name{ /* Différencie le nom et le type + aliignement des boutons quantité + affichage du prix à droite */
     font-weight: 600;
 }
 
@@ -267,13 +267,13 @@ dialog{ /* Défini l'affichages des fenêtre modal (pop up) */
     color: #6b6b6b;
 }
 
-.ligne-panier .qte-ctrl{
+.ligne-panier .quantity-ctrl{
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
-.ligne-panier .prix{
+.ligne-panier .price{
     min-width: 72px;
     text-align: right;
 }
@@ -336,4 +336,158 @@ dialog{ /* Défini l'affichages des fenêtre modal (pop up) */
     font-size: 20px;
     text-align: center;
     user-select: all;
+}
+
+/* --- ATTRIBUT HIDDEN --- */
+[hidden]{ /* Sans ça, les éléments avec display: flex restent visibles malgré l'attribut hidden */
+    display: none !important;
+}
+
+/* --- COMPTEUR DU PANIER --- */
+.badge{
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #b3261e;
+    color: #ffffff;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* --- ADMIN : barre d'ajout et boutons sur les cartes --- */
+.admin-bar{ /* Bouton "Ajouter" au-dessus de la grille */
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 16px;
+}
+
+.carte-conteneur{ /* Une carte + ses boutons d'administration en dessous */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.carte-conteneur .carte{
+    flex: 1;
+}
+
+.carte .stock{
+    font-size: 13px;
+    color: #6b6b6b;
+}
+
+.admin-actions{
+    display: flex;
+    gap: 8px;
+}
+
+.btn-petit{
+    padding: 6px 10px;
+    border: 1px solid #ddd6cc;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1f1f1f;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-petit:hover:not(:disabled){
+    background: #faf8f5;
+}
+
+.btn-petit:disabled{
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.btn-petit.danger{
+    color: #b3261e;
+    border-color: #b3261e;
+}
+
+/* --- ADMIN : formulaires --- */
+.champs textarea{
+    padding: 9px 11px;
+    border: 1px solid #ddd6cc;
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+}
+
+.case{ /* Case à cocher avec son texte */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.defile{ /* Pop up long : la fenêtre défile au lieu de dépasser de l'écran */
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.composition{ /* Liste des produits d'un menu */
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border: 1px solid #ddd6cc;
+    border-radius: 6px;
+}
+
+.composition legend{
+    padding: 0 6px;
+    font-weight: 600;
+}
+
+.composition-ligne{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.composition-ligne input[type="number"]{
+    width: 64px;
+    padding: 4px 6px;
+    border: 1px solid #ddd6cc;
+    border-radius: 6px;
+}
+
+/* --- ADMIN : liste des comptes --- */
+#dialog-users{
+    max-width: 560px;
+}
+
+.users-liste{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.user-ligne{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #ddd6cc;
+}
+
+.user-name{
+    font-weight: 600;
+}
+
+.etiquette{
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f0ebe4;
+    color: #6b6b6b;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.etiquette.bloque{
+    background: #f9dedc;
+    color: #8c1d17;
 }
