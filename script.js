@@ -225,7 +225,7 @@ function sauverPanier() {
 
 // Met à jour tout ce qui dépend de la connexion et du rôle admin
 function majInterface() {
-    $('btn-connexion').textContent = userName ? `Déconnexion (${userName})` : 'Connexion';
+    $('btn-connexion').textContent = 'Connexion / Compte';
     $('btn-users').hidden = !isAdmin;
     $('admin-bar').hidden = !isAdmin;
     afficherCatalogue();
@@ -428,8 +428,6 @@ $('form-order').addEventListener('submit', (e) => {
 // *******
 // Panier
 // *******
-// Panier
-// *******
 
 function majPanier() {
     sauverPanier();
@@ -437,53 +435,9 @@ function majPanier() {
     $('badge-panier').textContent = nb;
 }
 
-
-// ****************************************
-// Authentification (connexion, inscription, changement de mot de passe)
-// ****************************************
-
-// L'API n'indique pas (pour l'instant) si le mot de passe est encore temporaire.
-// En attendant, ce navigateur retient les comptes créés ici dont le mot de passe n'a pas été changé.
-const CLE_COMPTES_A_CHANGER = 'comptesMdpTemporaire';
-
-function comptesAChanger() {
-    try {
-        return JSON.parse(localStorage.getItem(CLE_COMPTES_A_CHANGER)) || [];
-    }
-    catch {
-        return [];
-    }
-}
-
-function enregistrerComptesAChanger(comptes) {
-    try {
-        localStorage.setItem(CLE_COMPTES_A_CHANGER, JSON.stringify(comptes));
-    }
-    catch {
-        /* stockage indisponible */
-    }
-}
-
-function memoriserMdpTemporaire(name) {
-    const comptes = comptesAChanger();
-    if (!comptes.includes(name)) {
-        comptes.push(name);
-        enregistrerComptesAChanger(comptes);
-    }
-}
-
-function oublierMdpTemporaire(name) {
-    enregistrerComptesAChanger(comptesAChanger().filter((c) => c !== name));
-}
-
-function connecter(name, token) {
-    userName = name;
-    sessionStorage.setItem('userName', name);
-    if (token) {
-        sessionStorage.setItem('token', token);
-    }
-    majInterface();
-}
+// *************************************
+// Session utilisée par le catalogue
+// *************************************
 
 // Récupère le profil (dont le rôle admin) avec la route /me
 async function chargerProfil() {
@@ -507,205 +461,9 @@ function finSession() {
     isAdmin = false;
     sessionStorage.removeItem('userName');
     sessionStorage.removeItem('token');
-    sessionStorage.removeItem('doitChangerMdp'); // On l'enlève avant de fermer le pop up (sinon il se rouvre)
-    $('dialog-mdp').close();
+    sessionStorage.removeItem('doitChangerMdp');
     majInterface();
 }
-
-function deconnecter() {
-    finSession();
-    toast('Vous êtes déconnecté');
-}
-
-$('btn-connexion').addEventListener('click', () => {
-    if (userName) {
-        deconnecter();
-    }
-    else {
-        $('dialog-connexion').showModal();
-    }
-});
-
-// --- Connexion ---
-function gererConnexion({ formId, nameId, passwordId, msgId, route }) {
-    $(formId).addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = $(nameId).value.trim();
-        const password = $(passwordId).value;
-        const message = $(msgId);
-        if (!name || !password) {
-            message.textContent = 'Renseignez le nom d’utilisateur et le mot de passe.';
-            return;
-        }
-
-        const bouton = e.submitter;
-        if (bouton) {
-            bouton.disabled = true;
-        }
-        message.textContent = '';
-        try {
-            const reponse = await appel(route, {
-                method: 'POST',
-                corps: { username: name, password }
-            });
-            $(formId).reset();
-            $(formId).closest('dialog').close();
-            connecter(name, reponse?.access_token);
-            await chargerProfil();
-
-            // Première connexion : l'API peut l'indiquer (must_change_password), sinon on se base sur ce navigateur
-            if (reponse?.must_change_password || comptesAChanger().includes(name)) {
-                sessionStorage.setItem('doitChangerMdp', '1');
-                ouvrirChangementMdp();
-            }
-            else {
-                toast('Connexion réussie');
-            }
-        }
-        catch (err) {
-            message.textContent = err.message;
-        }
-        finally {
-            if (bouton) {
-                bouton.disabled = false;
-            }
-        }
-    });
-}
-
-gererConnexion({ formId: 'form-connexion', nameId: 'connexion-name', passwordId: 'connexion-mdp', msgId: 'msg-connexion', route: ROUTES.connexion });
-
-// --- Inscription : le serveur génère le mot de passe (generated_password) et on l'affiche une seule fois ---
-$('form-inscription').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const name = $('inscription-name').value.trim();
-    const message = $('msg-inscription');
-    if (!name) {
-        message.textContent = 'Renseignez le nom d’utilisateur.';
-        return;
-    }
-
-    const bouton = e.submitter;
-    if (bouton) {
-        bouton.disabled = true;
-    }
-
-    message.textContent = '';
-    try {
-        const reponse = await appel(ROUTES.inscription, {
-            method: 'POST',
-            corps: { username: name }
-        });
-
-        $('mdp-genere').textContent = reponse.generated_password;
-        registeredName = name;
-        memoriserMdpTemporaire(name); // Il faudra changer ce mot de passe à la première connexion
-        $('form-inscription').reset();
-        $('form-inscription').hidden = true;
-        $('inscription-resultat').hidden = false;
-    }
-    catch (err) {
-        message.textContent = err.message;
-    }
-    finally {
-        if (bouton) {
-            bouton.disabled = false;
-        }
-    }
-});
-
-$('btn-copier-mdp').addEventListener('click', async () => {
-    const ok = await copierTexte($('mdp-genere').textContent, $('inscription-resultat'));
-    toast(ok ? 'Mot de passe copié' : 'Copie impossible, notez le mot de passe à la main');
-});
-
-$('btn-aller-connexion').addEventListener('click', () => {
-    $('dialog-inscription').close();
-    $('connexion-name').value = registeredName;
-    $('dialog-connexion').showModal();
-    $('connexion-mdp').focus();
-});
-
-// À la fermeture du pop up d'inscription : on remet le formulaire et on efface le mot de passe affiché
-$('dialog-inscription').addEventListener('close', () => {
-    $('form-inscription').hidden = false;
-    $('inscription-resultat').hidden = true;
-    $('mdp-genere').textContent = '';
-    $('msg-inscription').textContent = '';
-});
-
-// --- Changement de mot de passe (obligatoire à la première connexion) ---
-function ouvrirChangementMdp() {
-    const dialogue = $('dialog-mdp');
-    if (!dialogue.open) {
-        dialogue.showModal();
-    }
-}
-
-$('dialog-mdp').addEventListener('cancel', (e) => {
-    e.preventDefault();
-});
-
-// Sécurité : si le pop up se ferme alors que le changement n'est pas fait, on le rouvre
-$('dialog-mdp').addEventListener('close', () => {
-    if (userName && sessionStorage.getItem('doitChangerMdp') === '1') {
-        ouvrirChangementMdp();
-    }
-});
-
-$('btn-mdp-deconnexion').addEventListener('click', () => {
-    deconnecter();
-});
-
-$('form-mdp').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const ancien = $('mdp-ancien').value;
-    const nouveau = $('mdp-nouveau').value;
-    const confirmation = $('mdp-confirmation').value;
-    const message = $('msg-mdp');
-
-    if (!ancien || !nouveau || !confirmation) {
-        message.textContent = 'Remplissez tous les champs.';
-        return;
-    }
-    if (nouveau.length < MDP_LONGUEUR_MIN) {
-        message.textContent = `Le nouveau mot de passe doit faire au moins ${MDP_LONGUEUR_MIN} caractères.`;
-        return;
-    }
-    if (nouveau !== confirmation) {
-        message.textContent = 'La confirmation ne correspond pas au nouveau mot de passe.';
-        return;
-    }
-    if (nouveau === ancien) {
-        message.textContent = 'Le nouveau mot de passe doit être différent du mot de passe temporaire.';
-        return;
-    }
-
-    const bouton = e.submitter;
-    if (bouton) {
-        bouton.disabled = true;
-    }
-    message.textContent = '';
-    try {
-        await appel(ROUTES.changerMdp, {
-            method: 'POST',
-            corps: { old_password: ancien, new_password: nouveau }
-        });
-        oublierMdpTemporaire(userName);
-        sessionStorage.removeItem('doitChangerMdp'); // Avant la fermeture, sinon le pop up se rouvre
-        $('form-mdp').reset();
-        $('dialog-mdp').close();
-        toast('Mot de passe modifié');
-    }
-    catch (err) {
-        message.textContent = err.message;
-    }
-    finally {
-        if (bouton) {
-            bouton.disabled = false;
-        }
-    }
-});
 
 
 // ****************************************************
@@ -1025,7 +783,3 @@ if (sessionStorage.getItem('token')) {
     chargerProfil();
 }
 
-// Si la page est rechargée avant d'avoir changé le mot de passe temporaire, on le redemande
-if (userName && sessionStorage.getItem('doitChangerMdp') === '1') {
-    ouvrirChangementMdp();
-}
