@@ -20,7 +20,7 @@
         <!-- Visible uniquement pour les admins -->
         <button type="button" class="btn-bar" id="btn-users" hidden>Comptes</button>
 
-        <button type="button" class="btn-bar" id="btn-panier" aria-label="Ouvrir le panier">Panier<span class="badge" id="badge-panier">0</span></button>
+        <a class="btn-bar" id="btn-panier" href="panier.html" aria-label="Ouvrir le panier">Panier<span class="badge" id="badge-panier">0</span></a>
     </header>
 
     <main>
@@ -128,19 +128,6 @@
     </dialog>
 
     <!--Pop up du panier -->
-    <dialog id="dialog-panier" aria-labelledby="titre-panier">
-        <div class="modal">
-            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
-            <h2 id="titre-panier">Votre panier</h2>
-            <p id="panier-vide">Votre panier est vide. Cliquez sur un produit ou un menu pour l’ajouter.</p>
-            <ul class="list-panier" id="list-panier"></ul>
-            <p class="total" id="panier-total-ligne">Total : <span id="panier-total"></span></p>
-            <div class="actions" id="panier-actions">
-                <button type="button" class="btn secondaire" id="btn-vider">Vider le panier</button>
-                <button type="button" class="btn" id="btn-valider"> Valider la commande</button>
-            </div>
-        </div>
-    </dialog>
 
     <!--ADMIN : pop up de création / modification d'un produit ou d'un menu-->
     <dialog id="dialog-item" aria-labelledby="titre-item">
