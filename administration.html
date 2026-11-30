@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Administration — Pol-Eat-Heck</title>
+</head>
+
+<body>
+    <header class="topbar">
+        <a class="btn-bar" href="index.html">Catalogue</a>
+        <h1>Administration</h1>
+        <nav role="tablist" aria-label="Articles à administrer">
+            <button class="onglet" role="tab" id="onglet-products" aria-selected="true">Produits</button>
+            <button class="onglet" role="tab" id="onglet-menus" aria-selected="false">Menus</button>
+        </nav>
+        <a class="btn-bar" href="comptes.html">Comptes</a>
+        <a class="btn-bar" href="panier.html">Panier</a>
+    </header>
+
+    <main>
+        <div class="admin-bar">
+            <button type="button" class="btn" id="btn-add-item">Ajouter un produit</button>
+        </div>
+        <p class="message" id="message-page" role="alert"></p>
+        <div class="grille" id="catalogue"></div>
+    </main>
+
+    <dialog id="dialog-item" aria-labelledby="titre-item">
+        <form class="modal defile" id="form-item" method="dialog" novalidate>
+            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
+            <h2 id="titre-item"></h2>
+            <p class="message" id="msg-item" role="alert"></p>
+
+            <div class="champs">
+                <label for="item-name">Nom</label>
+                <input id="item-name" maxlength="100" required>
+            </div>
+
+            <div class="champs">
+                <label for="item-description">Description</label>
+                <textarea id="item-description" rows="3"></textarea>
+            </div>
+
+            <div class="champs">
+                <label for="item-price">Prix en euros (ex : 6,50)</label>
+                <input id="item-price" inputmode="decimal" required>
+            </div>
+
+            <div id="item-stock-champs">
+                <div class="champs">
+                    <label for="item-quantity">Quantité disponible</label>
+                    <input id="item-quantity" type="number" min="0" step="1" value="0">
+                </div>
+                <label class="case" id="item-available-label">
+                    <input type="checkbox" id="item-available" checked> Disponible à la commande
+                </label>
+            </div>
+
+            <fieldset class="composition" id="item-composition" hidden>
+                <legend>Produits du menu</legend>
+                <div id="item-composition-liste"></div>
+            </fieldset>
+
+            <button class="btn" style="width:100%">Enregistrer</button>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-stock" aria-labelledby="titre-stock">
+        <form class="modal" id="form-stock" method="dialog" novalidate>
+            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
+            <h2 id="titre-stock"></h2>
+            <p class="message" id="msg-stock" role="alert"></p>
+            <div class="champs">
+                <label for="stock-quantity">Quantité disponible</label>
+                <input id="stock-quantity" type="number" min="0" step="1" required>
+            </div>
+            <label class="case" id="stock-available-label">
+                <input type="checkbox" id="stock-available"> Disponible à la commande
+            </label>
+            <button class="btn" style="width:100%">Enregistrer</button>
+        </form>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="administration.js"></script>
+</body>
+</html>

@@ -1,67 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pol-eat-heck</title>
+    <link rel="stylesheet" href="style.css">
+    <title>POL-Eat-Heck</title>
 </head>
-
+<!-- Les élément aria-* contenu dans le body servent à rendre les éléments de la page compréhensible pour les technologie d'assistance (personnes malvoyantes ou aveugles)-->
 <body>
-    <div id="auth-section">
-        <button id="button-login">Se connecter</button>
-    </div>
+    <header class="topbar"> 
+        <a class="btn-bar" id="btn-connexion" href="connexion.html">Connexion / Compte</a>
+        <h1>Pol-Eat-Heck</h1>
+        <nav role="tablist" aria-label="Catalogue"> <!-- aria-label : donne un nom à l'élément car le texte visible n'est pas explicite -->
+            <button class="onglet" role="tab" id="onglet-products" aria-selected="true">Produits</button> <!-- aria-selected : Permet de dire si un onglet est ouvert ou non-->
+            <button class="onglet" role="tab" id="onglet-menus" aria-selected="false">Menu</button>
+        </nav>
 
-    <div id="product-consult">
-        <button id="button-product-consult">Consulter les produits </button>
-    </div>
+        <!-- Visible uniquement pour les admins -->
+        <a class="btn-bar" id="btn-users" href="comptes.html" hidden>Comptes</a>
+        <a class="btn-bar" id="btn-admin" href="administration.html" hidden>Administration</a>
 
-    <div id="menu-consult">
-        <button id="button-menu-consult">Consulter les menus</button>
-    </div>
+        <a class="btn-bar" id="btn-panier" href="panier.html" aria-label="Ouvrir le panier">Panier<span class="badge" id="badge-panier">0</span></a>
+    </header>
 
-    <div id="order-product">
-        <button id="button-order-produit">Commander un produit</button>
-    </div>
+    <main>
+        <div class="grille" id="catalogue"></div>
+    </main>
 
-    <div id="order-menu"></div>
-
-
-
-    <!--Pop up de connexion-->
-    <dialog id="login-modal">
-        <form ùethod="dialog">
-        <h2>Connexion</h2>
-        <label>Nom d'utilisateur</label>
-        <input type="text" id="login-username" required><br>
-
-        <label>Mot de passe</label>
-        <input type="text" id="login-password" required><br>
-
-        <button type="submit">Valider</button>
-        <button type=""button" id = "close-login">Fermer</button>
-        </form>
-        <p>
-            Pas encore de compte ? <a href="#" id="link-to-register">S'inscrire</a>
-        </p>
-    </dialog>
-
-    <!--Pop up d'incription-->
-    <dialog id="register-modal">
-        <form method="dialog">
-            <h2>Inscription</h2>
-            <label>Nom d'utilisateur :</label><br>
-            <input type="text" id="reg-username" required><br>
-
-            <label>Mot de passe :</label><br>
-            <input type="password" id="reg-password" required><br>
-
-            <button type="submit">Créer un compte</button>
-            <button type="button" id="close-register">Fermer</button>
+    <!--Pop up de produit / menu -->
+    <dialog id="dialog-order" aria-labelledby="titre-order">
+        <form class="modal" id="form-order" method="dialog">
+            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button> 
+            <h2 id="titre-order"></h2>
+            <p id="description-order"></p>
+            <ul class="contenu-menu" id="contenu-order" hidden></ul>
+            <p class="message" id="msg-order"></p>
+            <div class="quantity">
+                <button type="button" id="moins" aria-label="Diminuer la quantité">&minus;</button> <!-- &minus; : permet de mettre le signe - pour réduire la quantiyé-->
+                <output id="quantity" aria-live="polite">1</output> <!-- Permet de prévenir que l'onglet va changer dynamiquement-->
+                <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
+            </div>
+            <p class="total">Total : <span id="total"></span></p>
+            <button class="btn" id="btn-ajouter" style="width:100%">Ajouter au panier</button>
         </form>
     </dialog>
 
-    <script src="script.js" defer></script>
+    <!--Pop up du panier -->
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="script.js"></script>
 </body>
 
 </html>

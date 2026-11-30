@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Comptes utilisateurs - POL-Eat-Heck</title>
+</head>
+<body>
+    <header class="topbar">
+        <a class="btn-bar" href="index.html">Catalogue</a>
+        <h1>Pol-Eat-Heck</h1>
+        <nav aria-label="Navigation">
+            <a class="onglet" href="panier.html">Panier</a>
+            <a class="onglet" href="connexion.html">Mon compte</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <section class="auth-panel" aria-labelledby="titre-users">
+            <h2 id="titre-users">Comptes utilisateurs</h2>
+            <p class="message" id="msg-users" role="alert"></p>
+            <ul class="users-liste" id="users-liste"></ul>
+        </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="comptes.js"></script>
+</body>
+
+</html>

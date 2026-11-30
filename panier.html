@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Panier - POL-Eat-Heck</title>
+</head>
+<body>
+    <header class="topbar">
+        <h1>Pol-Eat-Heck</h1>
+        <nav aria-label="Navigation">
+            <a class="onglet" href="index.html">Catalogue</a>
+        </nav>
+        <a class="btn-bar" href="panier.html" aria-current="page">Panier<span class="badge" id="badge-panier">0</span></a>
+    </header>
+
+    <main>
+        <dialog open aria-labelledby="titre-panier">
+            <div class="modal">
+                <h2 id="titre-panier">Votre panier</h2>
+                <p id="panier-vide">Votre panier est vide. Cliquez sur un produit ou un menu pour l’ajouter.</p>
+                <ul class="list-panier" id="list-panier"></ul>
+                <p class="total" id="panier-total-ligne">Total : <span id="panier-total"></span></p>
+                <div class="actions" id="panier-actions">
+                    <button type="button" class="btn secondaire" id="btn-vider">Vider le panier</button>
+                    <a class="btn" id="btn-valider" href="commande.html">Valider la commande</a>
+                </div>
+            </div>
+        </dialog>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="panier.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Connexion - POL-Eat-Heck</title>
+</head>
+<body>
+    <header class="topbar">
+        <a class="btn-bar" href="index.html">Catalogue</a>
+        <h1>Pol-Eat-Heck</h1>
+        <nav aria-label="Navigation">
+            <a class="onglet" href="panier.html">Panier</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <section class="auth-panel" id="zone-connexion">
+            <h2 id="titre-connexion">Connexion</h2>
+            <p class="message" id="msg-connexion" role="alert"></p>
+            <form id="form-connexion" novalidate>
+                <div class="champs">
+                    <label for="connexion-name">Nom d’utilisateur</label>
+                    <input id="connexion-name" autocomplete="username" required>
+                </div>
+                <div class="champs">
+                    <label for="connexion-mdp">Mot de passe</label>
+                    <input id="connexion-mdp" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn" style="width:100%">Se connecter</button>
+            </form>
+            <p class="bas">Pas encore de compte ? <button type="button" class="lien" id="btn-vers-inscription">Créer un compte</button></p>
+        </section>
+
+        <section class="auth-panel" id="zone-inscription" hidden>
+            <h2 id="titre-inscription">Inscription</h2>
+            <p class="message" id="msg-inscription" role="alert"></p>
+            <form id="form-inscription" novalidate>
+                <div class="champs">
+                    <label for="inscription-name">Nom d’utilisateur</label>
+                    <input id="inscription-name" autocomplete="username" required>
+                </div>
+                <p class="info">Un mot de passe temporaire vous sera donné après l’inscription.</p>
+                <button class="btn" style="width:100%">S’inscrire</button>
+            </form>
+            <p class="bas">Déjà un compte ? <button type="button" class="lien" id="btn-vers-connexion">Se connecter</button></p>
+        </section>
+
+        <section class="auth-panel" id="inscription-resultat" hidden>
+            <h2>Compte créé</h2>
+            <p>Voici votre mot de passe temporaire. Notez-le, il ne sera plus affiché. Vous devrez le changer à votre première connexion.</p>
+            <p class="mdp-genere" id="mdp-genere"></p>
+            <div class="actions">
+                <button type="button" class="btn secondaire" id="btn-copier-mdp">Copier</button>
+                <button type="button" class="btn" id="btn-aller-connexion">Se connecter</button>
+            </div>
+        </section>
+
+        <section class="auth-panel" id="zone-mdp" hidden>
+            <h2 id="titre-mdp">Choisissez votre mot de passe</h2>
+            <p class="info">C’est votre première connexion : remplacez le mot de passe temporaire par le vôtre.</p>
+            <p class="message" id="msg-mdp" role="alert"></p>
+            <form id="form-mdp" novalidate>
+                <div class="champs">
+                    <label for="mdp-ancien">Mot de passe temporaire</label>
+                    <input id="mdp-ancien" type="password" autocomplete="current-password" required>
+                </div>
+                <div class="champs">
+                    <label for="mdp-nouveau">Nouveau mot de passe (8 caractères minimum)</label>
+                    <input id="mdp-nouveau" type="password" autocomplete="new-password" required>
+                </div>
+                <div class="champs">
+                    <label for="mdp-confirmation">Confirmer le nouveau mot de passe</label>
+                    <input id="mdp-confirmation" type="password" autocomplete="new-password" required>
+                </div>
+                <button class="btn" style="width:100%">Enregistrer</button>
+            </form>
+            <p class="bas"><button type="button" class="lien" id="btn-mdp-deconnexion">Se déconnecter</button></p>
+        </section>
+
+        <section class="auth-panel" id="zone-connecte" hidden>
+            <h2>Compte connecté</h2>
+            <p id="nom-connecte"></p>
+            <p class="bas"><a class="btn" href="index.html">Retour au catalogue</a></p>
+            <p class="bas"><button type="button" class="lien" id="btn-deconnexion">Se déconnecter</button></p>
+        </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="connexion.js"></script>
+</body>
+
+</html>
