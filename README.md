@@ -13,7 +13,7 @@ Assurez vous d'abord que le **back-end** est bien lancé (par default sur `http:
 
 ```bash
 #A partir d'un serveur local Python
-python -m http.server 8000
+python -m http.server 5500
 ```
 
 Ouvrez ensuite  votre navigateur a l'adresse indiquée (ex : `http://127.0.01:5500` ou `http://localhost:8000`).
