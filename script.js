@@ -444,7 +444,6 @@ async function chargerProfil() {
     try {
         const profil = await appel(ROUTES.me);
         userName = profil.username;
-        userId = profil.id;
         isAdmin = Boolean(profil.is_admin);
         sessionStorage.setItem('userName', userName);
     }
@@ -457,7 +456,6 @@ async function chargerProfil() {
 // Pas de route de déconnexion côté API : on efface simplement les données côté page
 function finSession() {
     userName = null;
-    userId = null;
     isAdmin = false;
     sessionStorage.removeItem('userName');
     sessionStorage.removeItem('token');
@@ -662,85 +660,6 @@ $('form-stock').addEventListener('submit', async (e) => {
         }
     }
 });
-
-
-// ****************************************************
-// Administration : comptes utilisateurs (blocage / déblocage)
-// ****************************************************
-
-function afficherUsers() {
-    if (usersCache.length === 0) {
-        const p = document.createElement('p');
-        p.textContent = 'Aucun compte.';
-        $('users-liste').replaceChildren(p);
-        return;
-    }
-
-    $('users-liste').replaceChildren(...usersCache.map((u) => {
-        const li = document.createElement('li');
-        li.className = 'user-ligne';
-
-        const info = document.createElement('div');
-        const nom = document.createElement('span');
-        nom.className = 'user-name';
-        nom.textContent = u.username;
-        info.append(nom);
-        if (u.is_admin) {
-            const e = document.createElement('span');
-            e.className = 'etiquette';
-            e.textContent = 'Admin';
-            info.append(e);
-        }
-        if (u.is_blocked) {
-            const e = document.createElement('span');
-            e.className = 'etiquette bloque';
-            e.textContent = 'Bloqué';
-            info.append(e);
-        }
-
-        const bouton = document.createElement('button');
-        bouton.type = 'button';
-        bouton.className = 'btn-petit' + (u.is_blocked ? '' : ' danger');
-        bouton.textContent = u.is_blocked ? 'Débloquer' : 'Bloquer';
-        bouton.disabled = u.id === userId; // On ne peut pas bloquer son propre compte
-        bouton.addEventListener('click', () => changerBlocage(u));
-
-        li.append(info, bouton);
-        return li;
-    }));
-}
-
-async function ouvrirUsers() {
-    $('msg-users').textContent = '';
-    $('users-liste').replaceChildren();
-    $('dialog-users').showModal();
-    try {
-        usersCache = liste(await appel(ROUTES.users));
-        afficherUsers();
-    }
-    catch (err) {
-        $('msg-users').textContent = err.message;
-    }
-}
-
-async function changerBlocage(u) {
-    const bloquer = !u.is_blocked;
-    if (bloquer && !confirm(`Bloquer le compte « ${u.username} » ? Il ne pourra plus se connecter.`)) {
-        return;
-    }
-    try {
-        await appel(`${ROUTES.users}/${u.id}/block`, { method: 'PATCH', corps: { is_blocked: bloquer } });
-        u.is_blocked = bloquer;
-        $('msg-users').textContent = '';
-        afficherUsers();
-        toast(bloquer ? `${u.username} est bloqué` : `${u.username} est débloqué`);
-    }
-    catch (err) {
-        $('msg-users').textContent = err.message;
-    }
-}
-
-$('btn-users').addEventListener('click', ouvrirUsers);
 
 
 // *********************************
