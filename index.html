@@ -19,16 +19,12 @@
 
         <!-- Visible uniquement pour les admins -->
         <a class="btn-bar" id="btn-users" href="comptes.html" hidden>Comptes</a>
+        <a class="btn-bar" id="btn-admin" href="administration.html" hidden>Administration</a>
 
         <a class="btn-bar" id="btn-panier" href="panier.html" aria-label="Ouvrir le panier">Panier<span class="badge" id="badge-panier">0</span></a>
     </header>
 
     <main>
-        <!-- Visible uniquement pour les admins : le texte du bouton change selon l'onglet -->
-        <div class="admin-bar" id="admin-bar" hidden>
-            <button type="button" class="btn" id="btn-add-item">Ajouter un produit</button>
-        </div>
-
         <div class="grille" id="catalogue"></div>
     </main>
 
@@ -51,68 +47,6 @@
     </dialog>
 
     <!--Pop up du panier -->
-
-    <!--ADMIN : pop up de création / modification d'un produit ou d'un menu-->
-    <dialog id="dialog-item" aria-labelledby="titre-item">
-        <form class="modal defile" id="form-item" method="dialog" novalidate>
-            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
-            <h2 id="titre-item"></h2>
-            <p class="message" id="msg-item" role="alert"></p>
-
-            <div class="champs">
-                <label for="item-name">Nom</label>
-                <input id="item-name" maxlength="100" required>
-            </div>
-
-            <div class="champs">
-                <label for="item-description">Description</label>
-                <textarea id="item-description" rows="3"></textarea>
-            </div>
-
-            <div class="champs">
-                <label for="item-price">Prix en euros (ex : 6,50)</label>
-                <input id="item-price" inputmode="decimal" required>
-            </div>
-
-            <!--Seulement à la création : ensuite on utilise le bouton "Stock" de la carte-->
-            <div id="item-stock-champs">
-                <div class="champs">
-                    <label for="item-quantity">Quantité disponible</label>
-                    <input id="item-quantity" type="number" min="0" step="1" value="0">
-                </div>
-                <label class="case" id="item-available-label">
-                    <input type="checkbox" id="item-available" checked> Disponible à la commande
-                </label>
-            </div>
-
-            <!--Seulement pour un menu : produits qui le composent (table menu_product)-->
-            <fieldset class="composition" id="item-composition" hidden>
-                <legend>Produits du menu</legend>
-                <div id="item-composition-liste"></div>
-            </fieldset>
-
-            <button class="btn" style="width:100%">Enregistrer</button>
-        </form>
-    </dialog>
-
-    <!--ADMIN : pop up de mise à jour du stock-->
-    <dialog id="dialog-stock" aria-labelledby="titre-stock">
-        <form class="modal" id="form-stock" method="dialog" novalidate>
-            <button type="button" class="fermer" data-fermer aria-label="Fermer">&times;</button>
-            <h2 id="titre-stock"></h2>
-            <p class="message" id="msg-stock" role="alert"></p>
-
-            <div class="champs">
-                <label for="stock-quantity">Quantité disponible</label>
-                <input id="stock-quantity" type="number" min="0" step="1" required>
-            </div>
-            <label class="case" id="stock-available-label">
-                <input type="checkbox" id="stock-available"> Disponible à la commande
-            </label>
-
-            <button class="btn" style="width:100%">Enregistrer</button>
-        </form>
-    </dialog>
 
     <div id="toast" role="status" aria-live="polite"></div>
 

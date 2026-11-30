@@ -227,7 +227,7 @@ function sauverPanier() {
 function majInterface() {
     $('btn-connexion').textContent = 'Connexion / Compte';
     $('btn-users').hidden = !isAdmin;
-    $('admin-bar').hidden = !isAdmin;
+    $('btn-admin').hidden = !isAdmin;
     afficherCatalogue();
 }
 
@@ -235,24 +235,6 @@ function majInterface() {
 // ***********
 // Catalogue
 // ***********
-
-function creerActionsAdmin(item) {
-    const zone = document.createElement('div');
-    zone.className = 'admin-actions';
-
-    const ajouter = (texte, classe, action) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn-petit' + classe;
-        b.textContent = texte;
-        b.addEventListener('click', action);
-        zone.append(b);
-    };
-    ajouter('Modifier', '', () => ouvrirFormulaireItem(item));
-    ajouter('Stock', '', () => ouvrirStock(item));
-    ajouter('Supprimer', ' danger', () => supprimerItem(item));
-    return zone;
-}
 
 function creerCarte(item) {
     const conteneur = document.createElement('div');
@@ -286,9 +268,6 @@ function creerCarte(item) {
     carte.addEventListener('click', () => ouvrirArticle(item));
 
     conteneur.append(carte);
-    if (isAdmin) {
-        conteneur.append(creerActionsAdmin(item));
-    }
     return conteneur;
 }
 
@@ -462,204 +441,6 @@ function finSession() {
     sessionStorage.removeItem('doitChangerMdp');
     majInterface();
 }
-
-
-// ****************************************************
-// Administration : produits et menus (créer, modifier, supprimer)
-// ****************************************************
-
-$('btn-add-item').addEventListener('click', () => ouvrirFormulaireItem(null));
-
-// Liste des produits (cases à cocher + quantité) pour composer un menu
-function construireComposition(item) {
-    const existant = new Map((item?.composition ?? []).map((e) => [e.id_product ?? e.id, e.quantity ?? 1]));
-
-    const lignes = catalogue.products.map((p) => {
-        const ligne = document.createElement('div');
-        ligne.className = 'composition-ligne';
-
-        const etiquette = document.createElement('label');
-        const coche = document.createElement('input');
-        coche.type = 'checkbox';
-        coche.dataset.idProduct = p.id;
-        coche.checked = existant.has(p.id);
-        etiquette.append(coche, ` ${p.name}`);
-
-        const nb = document.createElement('input');
-        nb.type = 'number';
-        nb.min = '1';
-        nb.value = existant.get(p.id) ?? 1;
-        nb.setAttribute('aria-label', `Quantité de ${p.name} dans le menu`);
-
-        ligne.append(etiquette, nb);
-        return ligne;
-    });
-
-    if (lignes.length === 0) {
-        const p = document.createElement('p');
-        p.textContent = 'Aucun produit : créez d’abord des produits.';
-        $('item-composition-liste').replaceChildren(p);
-        return;
-    }
-    $('item-composition-liste').replaceChildren(...lignes);
-}
-
-// Renvoie [{id_product, quantity}] pour les produits cochés
-function lireComposition() {
-    return [...$('item-composition-liste').querySelectorAll('.composition-ligne')]
-        .filter((ligne) => ligne.querySelector('input[type="checkbox"]').checked)
-        .map((ligne) => ({
-            id_product: Number(ligne.querySelector('input[type="checkbox"]').dataset.idProduct),
-            quantity: Math.max(1, Number(ligne.querySelector('input[type="number"]').value) || 1)
-        }));
-}
-
-function ouvrirFormulaireItem(item) {
-    enEdition = item;
-    const estMenu = onglet === 'menus';
-    $('titre-item').textContent = item
-        ? `Modifier « ${item.name} »`
-        : (estMenu ? 'Nouveau menu' : 'Nouveau produit');
-    $('msg-item').textContent = '';
-    $('item-name').value = item?.name ?? '';
-    $('item-description').value = item?.description ?? '';
-    $('item-price').value = item ? centimesVersEuros(item.price) : '';
-
-    // Quantité et disponibilité : seulement à la création (ensuite, bouton "Stock" de la carte)
-    $('item-stock-champs').hidden = Boolean(item);
-    $('item-quantity').value = 0;
-    $('item-available').checked = true;
-    $('item-available-label').hidden = estMenu; // Un menu n'a pas de colonne available
-
-    $('item-composition').hidden = !estMenu;
-    if (estMenu) {
-        construireComposition(item);
-    }
-    $('dialog-item').showModal();
-    $('item-name').focus();
-}
-
-$('form-item').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const estMenu = onglet === 'menus';
-    const message = $('msg-item');
-    const name = $('item-name').value.trim();
-    const description = $('item-description').value.trim();
-    const price = eurosVersCentimes($('item-price').value);
-
-    if (!name) {
-        message.textContent = 'Le nom est obligatoire.';
-        return;
-    }
-    if (price === null) {
-        message.textContent = 'Entrez un prix valide, par exemple 6,50.';
-        return;
-    }
-
-    const corps = { name, description: description || null, price };
-    if (estMenu) {
-        corps.products = lireComposition();
-    }
-    if (!enEdition) {
-        corps.quantity = Math.max(0, parseInt($('item-quantity').value, 10) || 0);
-        if (!estMenu) {
-            corps.available = $('item-available').checked;
-        }
-    }
-
-    const route = routeDe(estMenu ? 'menu' : 'product');
-    const bouton = e.submitter;
-    if (bouton) {
-        bouton.disabled = true;
-    }
-    message.textContent = '';
-    try {
-        if (enEdition) {
-            await appel(`${route}/${enEdition.id}`, { method: 'PATCH', corps });
-        }
-        else {
-            await appel(route, { method: 'POST', corps });
-        }
-        $('dialog-item').close();
-        toast(enEdition ? 'Modifications enregistrées' : 'Ajouté au catalogue');
-        await chargerCatalogue();
-    }
-    catch (err) {
-        message.textContent = err.message;
-    }
-    finally {
-        if (bouton) {
-            bouton.disabled = false;
-        }
-    }
-});
-
-async function supprimerItem(item) {
-    const type = onglet === 'menus' ? 'menu' : 'product';
-    if (!confirm(`Supprimer « ${item.name} » ? Cette action est définitive.`)) {
-        return;
-    }
-    try {
-        await appel(`${routeDe(type)}/${item.id}`, { method: 'DELETE' });
-        // On retire l'article supprimé du panier de cet appareil
-        panier = panier.filter((l) => !(l.type === type && l.id === item.id));
-        majPanier();
-        toast('Supprimé');
-        await chargerCatalogue();
-    }
-    catch (err) {
-        toast(err.message);
-    }
-}
-
-// --- Stock : quantité disponible (et disponibilité pour un produit) ---
-function ouvrirStock(item) {
-    const type = onglet === 'menus' ? 'menu' : 'product';
-    stockCible = { item, type };
-    $('titre-stock').textContent = `Stock : ${item.name}`;
-    $('msg-stock').textContent = '';
-    $('stock-quantity').value = item.stock;
-    $('stock-available').checked = item.available;
-    $('stock-available-label').hidden = type === 'menu'; // Un menu n'a pas de colonne available
-    $('dialog-stock').showModal();
-    $('stock-quantity').focus();
-}
-
-$('form-stock').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const message = $('msg-stock');
-    const nb = parseInt($('stock-quantity').value, 10);
-    if (!Number.isInteger(nb) || nb < 0) {
-        message.textContent = 'Entrez une quantité entière positive ou nulle.';
-        return;
-    }
-
-    const { item, type } = stockCible;
-    const corps = { quantity: nb };
-    if (type === 'product') {
-        corps.available = $('stock-available').checked;
-    }
-
-    const bouton = e.submitter;
-    if (bouton) {
-        bouton.disabled = true;
-    }
-    message.textContent = '';
-    try {
-        await appel(`${routeDe(type)}/${item.id}/stock`, { method: 'PATCH', corps });
-        $('dialog-stock').close();
-        toast('Stock mis à jour');
-        await chargerCatalogue();
-    }
-    catch (err) {
-        message.textContent = err.message;
-    }
-    finally {
-        if (bouton) {
-            bouton.disabled = false;
-        }
-    }
-});
 
 
 // *********************************
