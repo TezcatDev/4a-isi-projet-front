@@ -10,8 +10,6 @@ const ROUTES = {
     inscription: '/auth/register',  // POST {username} -> {user, generated_password}
     changerMdp: '/auth/change-pw',  // POST {old_password, new_password} -> 204
     me: '/me',                      // GET -> {id, username, is_admin, is_blocked}
-    users: '/users',                // GET liste, PATCH /{id}/block {is_blocked} (PAS ENCORE CRÉÉES côté API)
-    orders: '/orders'               // POST commande (PAS ENCORE CRÉÉE côté API)
 }
 
 const MDP_LONGUEUR_MIN = 8;
@@ -179,36 +177,6 @@ $('list-panier').addEventListener('click', (e) => {
 $('btn-vider').addEventListener('click', () => {
     panier = [];
     majPanierPage();
-});
-
-$('btn-valider').addEventListener('click', async () => {
-    if (!userName) {
-        toast('Connectez-vous depuis le catalogue pour valider votre commande');
-        return;
-    }
-
-    const bouton = $('btn-valider');
-    bouton.disabled = true;
-    try {
-        // On envoie seulement l'id et la quantité (tables orders_product et orders_menu),
-        // le serveur recalcule les prix lui même
-        await appel(ROUTES.orders, {
-            method: 'POST',
-            corps: {
-                products: panier.filter((l) => l.type === 'product').map((l) => ({ id_product: l.id, quantity: l.quantity })),
-                menus: panier.filter((l) => l.type === 'menu').map((l) => ({ id_menu: l.id, quantity: l.quantity }))
-            }
-        });
-        panier = [];
-        majPanierPage();
-        toast('Commande envoyée, merci !');
-    }
-    catch (err) {
-        toast(err.message);
-    }
-    finally {
-        bouton.disabled = false;
-    }
 });
 
 // Sur cette page, la déconnexion ne dépend pas des fenêtres du catalogue.

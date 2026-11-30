@@ -272,8 +272,6 @@ function creerCarte(item) {
 }
 
 function afficherCatalogue() {
-    $('btn-add-item').textContent = onglet === 'products' ? 'Ajouter un produit' : 'Ajouter un menu';
-
     const zone = $('catalogue');
     const message = (texte) => {
         const p = document.createElement('p');
