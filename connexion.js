@@ -1,132 +1,18 @@
-// *************************************
-// Configuration de l'API et des routes 
-// *************************************
-
-const API_URL = 'http://127.0.0.1:8000';
-const ROUTES = {
-    products: '/products',          // GET liste, POST créer, PATCH /{id} modifier, DELETE /{id}, PATCH /{id}/stock
-    menus: '/menus',                // Mêmes routes que les produits (PAS ENCORE CRÉÉES côté API)
-    connexion: '/auth/login',       // POST {username, password} -> {access_token, token_type}
-    inscription: '/auth/register',  // POST {username} -> {user, generated_password}
-    changerMdp: '/auth/change-pw',  // POST {old_password, new_password} -> 204
-    me: '/me',                      // GET -> {id, username, is_admin, is_blocked}
-    users: '/users',                // GET liste, PATCH /{id}/block {is_blocked} (PAS ENCORE CRÉÉES côté API)
-    orders: '/orders'               // POST commande (PAS ENCORE CRÉÉE côté API)
-}
-
-const MDP_LONGUEUR_MIN = 8;
-
-// *******
-// Outils
-// *******
-
-const $ = (id) => document.getElementById(id);
-
-let timerToast;
-function toast(texte) {
-    const t = $('toast');
-    t.textContent = texte;
-    t.classList.add('visible');
-    clearTimeout(timerToast);
-    timerToast = setTimeout(() => t.classList.remove('visible'), 2500);
-}
-
-// Messages d'erreur de l'API (en anglais) traduits pour l'utilisateur
-const TRADUCTIONS = {
-    'Username/pw unacceptable': 'Nom d’utilisateur ou mot de passe incorrect.',
-    'This account is blocked': 'Ce compte est bloqué.',
-    'Username already taken': 'Ce nom d’utilisateur est déjà pris.',
-    'Wrong current password': 'Le mot de passe actuel est incorrect.'
-};
-
-// FastAPI renvoie les erreurs dans "detail" : un texte, ou une liste pour les erreurs de validation (422)
-function messageErreur(donnees, statut) {
-    const detail = donnees?.detail;
-    if (typeof detail === 'string') {
-        return TRADUCTIONS[detail] ?? detail;
-    }
-    if (Array.isArray(detail) && detail.length) {
-        return detail.map((d) => d.msg).join(' ');
-    }
-    return donnees?.message || `Erreur ${statut}`;
-}
-
-// Appel générique à l'API et renvoie du JSON ou lève une erreur
-async function appel(route, { method = 'GET', corps } = {}) {
-    const entetes = { 'Content-type': 'application/json' };
-    const token = sessionStorage.getItem('token');
-    if (token) {
-        entetes.Authorization = `Bearer ${token}`;
-    }
-
-    let reponse;
-    try {
-        reponse = await fetch(API_URL + route, {
-            method,
-            headers: entetes,
-            body: corps ? JSON.stringify(corps) : undefined
-        });
-    }
-    catch {
-        throw new Error('Serveur injoignable, réessayez plus tard.');
-    }
-
-    let donnees = null;
-    try {
-        donnees = await reponse.json();
-    }
-    catch {
-        /* Réponse sans contenu (par exemple 204) */
-    }
-    if (!reponse.ok) {
-        // Token expiré ou invalide : on déconnecte (sauf pour la connexion elle-même)
-        if (reponse.status === 401 && token && route !== ROUTES.connexion) {
-            finSession();
-            throw new Error('Session expirée, reconnectez-vous.');
-        }
-        throw new Error(messageErreur(donnees, reponse.status));
-    }
-    return donnees;
-}
-
-// Copie un texte dans le presse-papier (avec une solution de secours si l'API du navigateur est refusée)
-async function copierTexte(texte, conteneur) {
-    try {
-        await navigator.clipboard.writeText(texte);
-        return true;
-    }
-    catch {
-        const zone = document.createElement('textarea');
-        zone.value = texte;
-        zone.style.position = 'fixed';
-        zone.style.opacity = '0';
-        conteneur.append(zone);
-        zone.select();
-        let ok = false;
-        try {
-            ok = document.execCommand('copy');
-        }
-        catch {
-            ok = false;
-        }
-        zone.remove();
-        return ok;
-    }
-}
-
-// L'API n'indique pas (pour l'instant) si le mot de passe est encore temporaire.
-// En attendant, ce navigateur retient les comptes créés ici dont le mot de passe n'a pas été changé.
+// L'API n'indique pas si le mot de passe est encore temporaire.
+// En attendant, le navigateur retient les comptes créés ici dont le mot de passe n'a pas été changé.
 const CLE_COMPTES_A_CHANGER = 'comptesMdpTemporaire';
 
+// Récupère le comptes qui sont dans le navigateur 
 function comptesAChanger() {
     try {
-        return JSON.parse(localStorage.getItem(CLE_COMPTES_A_CHANGER)) || [];
+        return JSON.parse(localStorage.getItem(CLE_COMPTES_A_CHANGER)) || []; //Transforme le texte en tableau
     }
     catch {
         return [];
     }
 }
 
+//Enregistre la liste comptes dans le stockage local du navigateur
 function enregistrerComptesAChanger(comptes) {
     try {
         localStorage.setItem(CLE_COMPTES_A_CHANGER, JSON.stringify(comptes));
@@ -136,6 +22,7 @@ function enregistrerComptesAChanger(comptes) {
     }
 }
 
+// Ajoute le nom dans la liste des comptes qui doivent changer leur mots de passe
 function memoriserMdpTemporaire(name) {
     const comptes = comptesAChanger();
     if (!comptes.includes(name)) {
@@ -144,6 +31,7 @@ function memoriserMdpTemporaire(name) {
     }
 }
 
+//Efface le nom d'un compte puis réecrit la liste 
 function oublierMdpTemporaire(name) {
     enregistrerComptesAChanger(comptesAChanger().filter((c) => c !== name));
 }
@@ -151,18 +39,22 @@ function oublierMdpTemporaire(name) {
 let userName = sessionStorage.getItem('userName');
 let registeredName = '';
 
+// **********************
+// Navigation et session
+// **********************
+
 function afficherZone(id) {
     document.querySelectorAll('.auth-panel').forEach((zone) => {
         zone.hidden = zone.id !== id;
     });
 }
 
-function connecter(name, token) {
-    userName = name;
-    sessionStorage.setItem('userName', name);
-    if (token) {
-        sessionStorage.setItem('token', token);
-    }
+// Pas de route de déconnexion côté API : on efface simplement les données côté page
+function finSession() {
+    userName = null;
+    effacerSessionStorage();
+    afficherZone('zone-connexion');
+    toast('Vous êtes déconnecté');
 }
 
 // Récupère le profil avec la route /me
@@ -173,20 +65,27 @@ async function chargerProfil() {
     return profil;
 }
 
-// Pas de route de déconnexion côté API : on efface simplement les données côté page
-function finSession() {
-    userName = null;
-    sessionStorage.removeItem('userName');
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('doitChangerMdp');
-    afficherZone('zone-connexion');
-    toast('Vous êtes déconnecté');
+function connecter(name, token) {
+    userName = name;
+    sessionStorage.setItem('userName', name);
+    if (token) {
+        sessionStorage.setItem('token', token);
+    }
 }
 
-// --- Connexion ---
+function afficherCompteConnecte() {
+    $('nom-connecte').textContent = `Vous êtes connecté en tant que ${userName}.`;
+    afficherZone('zone-connecte');
+}
+
+// **********
+// Connexion 
+// **********
+
+// Envoie les données du formulaire au serveur pour connecter l'utilisateur, affiche la bonne page et gère le changement de mot de passe au besoin
 function gererConnexion({ formId, nameId, passwordId, msgId, route }) {
     $(formId).addEventListener('submit', async (e) => {
-        e.preventDefault();
+        e.preventDefault(); //bloque le comportemet "normal du navigateur à la soumission du formulaire"
         const name = $(nameId).value.trim();
         const password = $(passwordId).value;
         const message = $(msgId);
@@ -233,7 +132,12 @@ function gererConnexion({ formId, nameId, passwordId, msgId, route }) {
 
 gererConnexion({ formId: 'form-connexion', nameId: 'connexion-name', passwordId: 'connexion-mdp', msgId: 'msg-connexion', route: ROUTES.connexion });
 
-// --- Inscription : le serveur génère le mot de passe (generated_password) et on l'affiche une seule fois ---
+
+// ***********
+//Inscription
+// ***********
+
+// Gère l'inscription de l'utilisateur et affiche le mdp temporaire
 $('form-inscription').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = $('inscription-name').value.trim();
@@ -290,7 +194,10 @@ $('btn-vers-connexion').addEventListener('click', () => {
     afficherZone('zone-connexion');
 });
 
-// --- Changement de mot de passe (obligatoire à la première connexion) ---
+// ***************************
+// Changement de mot de passe
+// ***************************
+
 $('form-mdp').addEventListener('submit', async (e) => {
     e.preventDefault();
     const ancien = $('mdp-ancien').value;
@@ -344,6 +251,10 @@ $('form-mdp').addEventListener('submit', async (e) => {
 
 $('btn-mdp-deconnexion').addEventListener('click', finSession);
 $('btn-deconnexion').addEventListener('click', finSession);
+
+// **********
+// Demarrage
+// **********
 
 // Si une session existe déjà, on vérifie le profil avant d'afficher l'état du compte.
 if (sessionStorage.getItem('token')) {

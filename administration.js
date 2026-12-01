@@ -1,86 +1,4 @@
 // *************************************
-// Configuration de l'API et des routes
-// *************************************
-
-const API_URL = 'http://127.0.0.1:8000';
-const ROUTES = {
-    products: '/products',          // GET liste, POST créer, PATCH /{id} modifier, DELETE /{id}, PATCH /{id}/stock
-    menus: '/menus'                 // Mêmes routes que les produits (PAS ENCORE CRÉÉES côté API)
-};
-
-const routeDe = (type) => (type === 'menu' ? ROUTES.menus : ROUTES.products);
-
-// *************************************
-// Outils repris du script du catalogue
-// *************************************
-
-const $ = (id) => document.getElementById(id);
-const EUR = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-const liste = (reponse) => (Array.isArray(reponse) ? reponse : reponse?.data ?? []);
-const formatPrice = (centimes) => EUR.format(centimes / 100);
-const eurosVersCentimes = (texte) => {
-    const propre = String(texte).trim().replace(',', '.');
-    if (propre === '') return null;
-    const valeur = Number(propre);
-    if (!Number.isFinite(valeur) || valeur < 0) return null;
-    return Math.round(valeur * 100);
-};
-const centimesVersEuros = (centimes) => (centimes / 100).toFixed(2).replace('.', ',');
-
-let timerToast;
-function toast(texte) {
-    const t = $('toast');
-    t.textContent = texte;
-    t.classList.add('visible');
-    clearTimeout(timerToast);
-    timerToast = setTimeout(() => t.classList.remove('visible'), 2500);
-}
-
-function messageErreur(donnees, statut) {
-    const detail = donnees?.detail;
-    if (typeof detail === 'string') return detail;
-    if (Array.isArray(detail) && detail.length) return detail.map((d) => d.msg).join(' ');
-    return donnees?.message || `Erreur ${statut}`;
-}
-
-// Appel générique à l'API et renvoie du JSON ou lève une erreur
-async function appel(route, { method = 'GET', corps } = {}) {
-    const entetes = { 'Content-type': 'application/json' };
-    const token = sessionStorage.getItem('token');
-    if (token) entetes.Authorization = `Bearer ${token}`;
-
-    let reponse;
-    try {
-        reponse = await fetch(API_URL + route, {
-            method,
-            headers: entetes,
-            body: corps ? JSON.stringify(corps) : undefined
-        });
-    }
-    catch {
-        throw new Error('Serveur injoignable, réessayez plus tard.');
-    }
-
-    let donnees = null;
-    try {
-        donnees = await reponse.json();
-    }
-    catch {
-        /* Réponse sans contenu (par exemple 204) */
-    }
-    if (!reponse.ok) {
-        if (reponse.status === 401 && token) {
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('userName');
-            sessionStorage.removeItem('doitChangerMdp');
-            throw new Error('Session expirée, reconnectez-vous.');
-        }
-        throw new Error(messageErreur(donnees, reponse.status));
-    }
-    return donnees;
-}
-
-// *************************************
 // État et normalisation du catalogue
 // *************************************
 
@@ -90,29 +8,11 @@ let enEdition = null;
 let stockCible = null;
 let isAdmin = false;
 
-function normaliser(item) {
-    return {
-        id: item.id,
-        name: item.name,
-        description: item.description ?? '',
-        price: Number(item.price),
-        stock: Number(item.quantity ?? 0),
-        available: item.available !== false,
-        composition: item.products ?? []
-    };
-}
-
-const commandable = (item) => item.available && item.stock > 0;
-
-function libelleStatut(item) {
-    if (!item.available) return 'Indisponible';
-    return item.stock > 0 ? 'Disponible' : 'Rupture de stock';
-}
-
 // *************************************
 // Affichage des produits et des menus
 // *************************************
 
+//Créer la carte d'un menu avec les boutons Modifier, Stock et Supprimer
 function creerCarte(item) {
     const conteneur = document.createElement('div');
     conteneur.className = 'carte-conteneur';
@@ -155,6 +55,7 @@ function creerCarte(item) {
     return conteneur;
 }
 
+// Affiche les cartes de l'onglet actif 
 function afficherCatalogue() {
     $('btn-add-item').textContent = onglet === 'products' ? 'Ajouter un produit' : 'Ajouter un menu';
     const zone = $('catalogue');
@@ -167,6 +68,7 @@ function afficherCatalogue() {
     zone.replaceChildren(...catalogue[onglet].map(creerCarte));
 }
 
+// Récupère les produits/menu et actualise l'affichage 
 async function chargerCatalogue() {
     $('message-page').textContent = 'Chargement du catalogue…';
     const resultats = await Promise.allSettled([
@@ -193,6 +95,7 @@ async function chargerCatalogue() {
 // Administration : création et édition
 // *************************************
 
+//Génère les cases à cocher et qauntité de produit pour faire les menus
 function construireComposition(item) {
     const existant = new Map((item?.composition ?? []).map((e) => [e.id_product ?? e.id, e.quantity ?? 1]));
     const lignes = catalogue.products.map((p) => {
@@ -221,6 +124,7 @@ function construireComposition(item) {
     $('item-composition-liste').replaceChildren(...lignes);
 }
 
+//Récupère la liste des produits coché et les met dans le formulaire de menu
 function lireComposition() {
     return [...$('item-composition-liste').querySelectorAll('.composition-ligne')]
         .filter((ligne) => ligne.querySelector('input[type="checkbox"]').checked)
@@ -230,6 +134,7 @@ function lireComposition() {
         }));
 }
 
+// Ouvre le modal de création de produits/menus
 function ouvrirFormulaireItem(item) {
     enEdition = item;
     const estMenu = onglet === 'menus';
@@ -298,6 +203,7 @@ $('form-item').addEventListener('submit', async (e) => {
     }
 });
 
+// Demande ed confirmation pui suppression d'un produit/menu
 async function supprimerItem(item) {
     const type = onglet === 'menus' ? 'menu' : 'product';
     if (!confirm(`Supprimer « ${item.name} » ? Cette action est définitive.`)) return;
@@ -312,6 +218,7 @@ async function supprimerItem(item) {
 }
 
 // --- Stock : quantité disponible (et disponibilité pour un produit) ---
+// Ouvre le modal pour modifier les stocks et disponibilités
 function ouvrirStock(item) {
     const type = onglet === 'menus' ? 'menu' : 'product';
     stockCible = { item, type };
@@ -355,12 +262,13 @@ $('form-stock').addEventListener('submit', async (e) => {
 });
 
 // *********************************
-// Navigation et comportement commun
+// Navigation et vérifiaction admin
 // *********************************
 
 $('onglet-products').addEventListener('click', () => changerOnglet('products'));
 $('onglet-menus').addEventListener('click', () => changerOnglet('menus'));
 
+// Bascule entre l'onglet menu et produits
 function changerOnglet(nom) {
     onglet = nom;
     $('onglet-products').setAttribute('aria-selected', String(nom === 'products'));
@@ -377,10 +285,8 @@ document.querySelectorAll('dialog').forEach((d) => {
     });
 });
 
-// *************************************
-// Vérification de la session administrateur
-// *************************************
 
+// Verifie que l'utilisateur est connecté et est admin
 async function verifierAdmin() {
     if (!sessionStorage.getItem('token')) {
         $('message-page').textContent = 'Connectez-vous avec un compte administrateur pour accéder à cette page.';
@@ -404,8 +310,10 @@ async function verifierAdmin() {
     }
 }
 
+// Lance la verif admin et puis charge le catalogue
 async function demarrer() {
     const autorise = await verifierAdmin();
     if (autorise) await chargerCatalogue();
 }
+
 demarrer();
