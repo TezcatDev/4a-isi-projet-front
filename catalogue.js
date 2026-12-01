@@ -223,6 +223,12 @@ function majInterface() {
 
 // Récupère le profil (dont le rôle admin) avec la route /me
 async function chargerProfil() {
+    if (!sessionStorage.getItem('token')) {
+        userName = null;
+        isAdmin = false;
+        majInterface();
+        return;
+    }
     try {
         const profil = await appel(ROUTES.me);
         userName = profil.username;
