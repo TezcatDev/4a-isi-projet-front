@@ -5,7 +5,7 @@
 const API_URL = 'http://127.0.0.1:8000';
 const ROUTES = {
     me: '/me',                      // GET -> {id, username, is_admin, is_blocked}
-    users: '/users'                 // GET liste, PATCH /{id}/block {is_blocked} (PAS ENCORE CRÉÉES côté API)
+    users: '/users'                 // GET liste, POST /{id}/block et POST /{id}/unblock (sans corps)
 }
 
 const MDP_LONGUEUR_MIN = 8;
@@ -183,7 +183,8 @@ async function changerBlocage(u) {
         return;
     }
     try {
-        await appel(`${ROUTES.users}/${u.id}/block`, { method: 'PATCH', corps: { is_blocked: bloquer } });
+        const action = bloquer ? 'block' : 'unblock';
+        await appel(`${ROUTES.users}/${u.id}/${action}`, { method: 'POST' });
         u.is_blocked = bloquer;
         $('msg-users').textContent = '';
         afficherUsers();
