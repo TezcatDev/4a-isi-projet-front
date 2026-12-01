@@ -95,6 +95,7 @@ async function appel(route, { method = 'GET', corps } = {}) {
 let panier = chargerPanier(); // {cle, type ('product' ou 'menu'), id, name, price, stock, quantity}
 let userName = sessionStorage.getItem('userName');
 
+// Charge et filtre le panier enregistré sans le stockage
 function chargerPanier() {
     try {
         const sauvegarde = JSON.parse(localStorage.getItem('panier')) || [];
@@ -106,6 +107,7 @@ function chargerPanier() {
     }
 }
 
+// Sauvegarde le panier dans le stockage local sans planter si le stockage est indisponible 
 function sauverPanier() {
     try {
         localStorage.setItem('panier', JSON.stringify(panier));
@@ -119,6 +121,7 @@ function sauverPanier() {
 // Panier
 // *******
 
+// Sauvegarde la panier, maj du badge, le total et l'affichage des lignes de paniers
 function majPanierPage() {
     sauverPanier();
     const nb = panier.reduce((s, l) => s + l.quantity, 0);
@@ -212,6 +215,7 @@ $('btn-valider').addEventListener('click', async () => {
 });
 
 // Sur cette page, la déconnexion ne dépend pas des fenêtres du catalogue.
+// Efface les infos de session en mémoire et dans sessionStorage
 function finSession() {
     userName = null;
     sessionStorage.removeItem('userName');

@@ -36,6 +36,7 @@ function toast(texte) {
     timerToast = setTimeout(() => t.classList.remove('visible'), 2500);
 }
 
+//formate un message d'erreur lisible à partir de la réponse API et du code HTML
 function messageErreur(donnees, statut) {
     const detail = donnees?.detail;
     if (typeof detail === 'string') return detail;
@@ -90,6 +91,7 @@ let enEdition = null;
 let stockCible = null;
 let isAdmin = false;
 
+//Formate la structure d'un produit ou d'un menu recu par l'API
 function normaliser(item) {
     return {
         id: item.id,
@@ -102,8 +104,10 @@ function normaliser(item) {
     };
 }
 
+// Indique si un article est diponible ou non
 const commandable = (item) => item.available && item.stock > 0;
 
+//Renvoie l'état de l'article (dispo, pas dispo)
 function libelleStatut(item) {
     if (!item.available) return 'Indisponible';
     return item.stock > 0 ? 'Disponible' : 'Rupture de stock';
@@ -113,6 +117,7 @@ function libelleStatut(item) {
 // Affichage des produits et des menus
 // *************************************
 
+//Créer la carte d'un menu avec les boutons Modifier, Stock et Supprimer
 function creerCarte(item) {
     const conteneur = document.createElement('div');
     conteneur.className = 'carte-conteneur';
@@ -155,6 +160,7 @@ function creerCarte(item) {
     return conteneur;
 }
 
+// Affiche les cartes de l'onglet actif 
 function afficherCatalogue() {
     $('btn-add-item').textContent = onglet === 'products' ? 'Ajouter un produit' : 'Ajouter un menu';
     const zone = $('catalogue');
@@ -167,6 +173,7 @@ function afficherCatalogue() {
     zone.replaceChildren(...catalogue[onglet].map(creerCarte));
 }
 
+// Récupère les produits/menu et actualise l'affichage 
 async function chargerCatalogue() {
     $('message-page').textContent = 'Chargement du catalogue…';
     const resultats = await Promise.allSettled([
@@ -193,6 +200,7 @@ async function chargerCatalogue() {
 // Administration : création et édition
 // *************************************
 
+//Génère les cases à cocher et qauntité de produit pour faire les menus
 function construireComposition(item) {
     const existant = new Map((item?.composition ?? []).map((e) => [e.id_product ?? e.id, e.quantity ?? 1]));
     const lignes = catalogue.products.map((p) => {
@@ -221,6 +229,7 @@ function construireComposition(item) {
     $('item-composition-liste').replaceChildren(...lignes);
 }
 
+//Récupère la liste des produits coché et les met dans le formulaire de menu
 function lireComposition() {
     return [...$('item-composition-liste').querySelectorAll('.composition-ligne')]
         .filter((ligne) => ligne.querySelector('input[type="checkbox"]').checked)
@@ -230,6 +239,7 @@ function lireComposition() {
         }));
 }
 
+// Ouvre le modal de création de produits/menus
 function ouvrirFormulaireItem(item) {
     enEdition = item;
     const estMenu = onglet === 'menus';
@@ -298,6 +308,7 @@ $('form-item').addEventListener('submit', async (e) => {
     }
 });
 
+// Demande ed confirmation pui suppression d'un produit/menu
 async function supprimerItem(item) {
     const type = onglet === 'menus' ? 'menu' : 'product';
     if (!confirm(`Supprimer « ${item.name} » ? Cette action est définitive.`)) return;
@@ -312,6 +323,7 @@ async function supprimerItem(item) {
 }
 
 // --- Stock : quantité disponible (et disponibilité pour un produit) ---
+// Ouvre le modal pour modifier les stocks et disponibilités
 function ouvrirStock(item) {
     const type = onglet === 'menus' ? 'menu' : 'product';
     stockCible = { item, type };
@@ -361,6 +373,7 @@ $('form-stock').addEventListener('submit', async (e) => {
 $('onglet-products').addEventListener('click', () => changerOnglet('products'));
 $('onglet-menus').addEventListener('click', () => changerOnglet('menus'));
 
+// Bascule entre l'onglet menu et produits
 function changerOnglet(nom) {
     onglet = nom;
     $('onglet-products').setAttribute('aria-selected', String(nom === 'products'));
@@ -381,6 +394,7 @@ document.querySelectorAll('dialog').forEach((d) => {
 // Vérification de la session administrateur
 // *************************************
 
+// Verifie que l'utilisateur est connecté et est admin
 async function verifierAdmin() {
     if (!sessionStorage.getItem('token')) {
         $('message-page').textContent = 'Connectez-vous avec un compte administrateur pour accéder à cette page.';
@@ -404,6 +418,7 @@ async function verifierAdmin() {
     }
 }
 
+// Lance la verif admin et puis charge le catalogue
 async function demarrer() {
     const autorise = await verifierAdmin();
     if (autorise) await chargerCatalogue();

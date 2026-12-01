@@ -22,6 +22,7 @@ const MDP_LONGUEUR_MIN = 8;
 
 const $ = (id) => document.getElementById(id);
 
+//Permet d'afficher un toast pendant 2.5s
 let timerToast;
 function toast(texte) {
     const t = $('toast');
@@ -31,7 +32,7 @@ function toast(texte) {
     timerToast = setTimeout(() => t.classList.remove('visible'), 2500);
 }
 
-// Messages d'erreur de l'API (en anglais) traduits pour l'utilisateur
+// Messages d'erreur de l'API traduits pour l'utilisateur
 const TRADUCTIONS = {
     'Username/pw unacceptable': 'Nom d’utilisateur ou mot de passe incorrect.',
     'This account is blocked': 'Ce compte est bloqué.',
@@ -39,7 +40,7 @@ const TRADUCTIONS = {
     'Wrong current password': 'Le mot de passe actuel est incorrect.'
 };
 
-// FastAPI renvoie les erreurs dans "detail" : un texte, ou une liste pour les erreurs de validation (422)
+// Transforme les erreurs de l'api en texte lisible pour l'utilisateur
 function messageErreur(donnees, statut) {
     const detail = donnees?.detail;
     if (typeof detail === 'string') {
@@ -79,7 +80,7 @@ async function appel(route, { method = 'GET', corps } = {}) {
         /* Réponse sans contenu (par exemple 204) */
     }
     if (!reponse.ok) {
-        // Token expiré ou invalide : on déconnecte (sauf pour la connexion elle-même)
+        // Token expiré ou invalide : on déconnecte
         if (reponse.status === 401 && token && route !== ROUTES.connexion) {
             finSession();
             throw new Error('Session expirée, reconnectez-vous.');
@@ -89,7 +90,7 @@ async function appel(route, { method = 'GET', corps } = {}) {
     return donnees;
 }
 
-// Copie un texte dans le presse-papier (avec une solution de secours si l'API du navigateur est refusée)
+// Copie un texte dans le presse-papier 
 async function copierTexte(texte, conteneur) {
     try {
         await navigator.clipboard.writeText(texte);
@@ -114,19 +115,21 @@ async function copierTexte(texte, conteneur) {
     }
 }
 
-// L'API n'indique pas (pour l'instant) si le mot de passe est encore temporaire.
-// En attendant, ce navigateur retient les comptes créés ici dont le mot de passe n'a pas été changé.
+// L'API n'indique pas si le mot de passe est encore temporaire.
+// En attendant, le navigateur retient les comptes créés ici dont le mot de passe n'a pas été changé.
 const CLE_COMPTES_A_CHANGER = 'comptesMdpTemporaire';
 
+// Récupère le comptes qui sont dans le navigateur 
 function comptesAChanger() {
     try {
-        return JSON.parse(localStorage.getItem(CLE_COMPTES_A_CHANGER)) || [];
+        return JSON.parse(localStorage.getItem(CLE_COMPTES_A_CHANGER)) || []; //Transforme le texte en tableau
     }
     catch {
         return [];
     }
 }
 
+//Enregistre la liste comptes dans le stockage local du navigateur
 function enregistrerComptesAChanger(comptes) {
     try {
         localStorage.setItem(CLE_COMPTES_A_CHANGER, JSON.stringify(comptes));
@@ -136,6 +139,7 @@ function enregistrerComptesAChanger(comptes) {
     }
 }
 
+// Ajoute le nom dans la liste des comptes qui doivent changer leur mots de passe
 function memoriserMdpTemporaire(name) {
     const comptes = comptesAChanger();
     if (!comptes.includes(name)) {
@@ -144,6 +148,7 @@ function memoriserMdpTemporaire(name) {
     }
 }
 
+//Efface le nom d'un compte puis réecrit la liste 
 function oublierMdpTemporaire(name) {
     enregistrerComptesAChanger(comptesAChanger().filter((c) => c !== name));
 }
@@ -184,9 +189,10 @@ function finSession() {
 }
 
 // --- Connexion ---
+// Envoie les données du formulaire au serveur pour connecter l'utilisateur, affiche la bonne page et gère le changement de mot de passe au besoin
 function gererConnexion({ formId, nameId, passwordId, msgId, route }) {
     $(formId).addEventListener('submit', async (e) => {
-        e.preventDefault();
+        e.preventDefault(); //bloque le comportemet "normal du navigateur à la soumission du formulaire"
         const name = $(nameId).value.trim();
         const password = $(passwordId).value;
         const message = $(msgId);
@@ -234,6 +240,7 @@ function gererConnexion({ formId, nameId, passwordId, msgId, route }) {
 gererConnexion({ formId: 'form-connexion', nameId: 'connexion-name', passwordId: 'connexion-mdp', msgId: 'msg-connexion', route: ROUTES.connexion });
 
 // --- Inscription : le serveur génère le mot de passe (generated_password) et on l'affiche une seule fois ---
+// Gère l'inscription de l'utilisateur et affiche le mdp temporaire
 $('form-inscription').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = $('inscription-name').value.trim();

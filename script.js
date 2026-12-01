@@ -325,6 +325,7 @@ $('onglet-menus').addEventListener('click', () => chargerOnglet('menus'));
 // Pop up articles (Ajout au panier)
 // **********************************
 
+// Met a jour la qauntité affichée dans le pop up d'ajout au panier 
 function majArticles() {
     $('quantity').textContent = quantity;
     $('total').textContent = formatPrice(courant.price * quantity);
@@ -408,6 +409,7 @@ $('form-order').addEventListener('submit', (e) => {
 // Panier
 // *******
 
+//Sauvegarde le panier et met a jour le compteur d'articles affichés
 function majPanier() {
     sauverPanier();
     const nb = panier.reduce((s, l) => s + l.quantity, 0);

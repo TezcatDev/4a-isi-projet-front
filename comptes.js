@@ -123,6 +123,7 @@ function finSession() {
 // Administration : comptes utilisateurs (blocage / déblocage)
 // ****************************************************
 
+// Affiche les comptes utilisateurs avec un bouton bloqué/débloqué
 function afficherUsers() {
     if (usersCache.length === 0) {
         const p = document.createElement('p');
@@ -165,6 +166,7 @@ function afficherUsers() {
     }));
 }
 
+// Charge la liste des utilisateur et l'affiche
 async function ouvrirUsers() {
     $('msg-users').textContent = '';
     $('users-liste').replaceChildren();
@@ -177,6 +179,7 @@ async function ouvrirUsers() {
     }
 }
 
+// Bloque/débloque un compte utilisateur et met a jour l'affichage
 async function changerBlocage(u) {
     const bloquer = !u.is_blocked;
     if (bloquer && !confirm(`Bloquer le compte « ${u.username} » ? Il ne pourra plus se connecter.`)) {
