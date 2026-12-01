@@ -1,87 +1,4 @@
 // *************************************
-// Configuration de l'API et des routes
-// *************************************
-
-const API_URL = 'http://127.0.0.1:8000';
-const ROUTES = {
-    products: '/products',          // GET liste, POST créer, PATCH /{id} modifier, DELETE /{id}, PATCH /{id}/stock
-    menus: '/menus'                 // Mêmes routes que les produits (PAS ENCORE CRÉÉES côté API)
-};
-
-const routeDe = (type) => (type === 'menu' ? ROUTES.menus : ROUTES.products);
-
-// *************************************
-// Outils repris du script du catalogue
-// *************************************
-
-const $ = (id) => document.getElementById(id);
-const EUR = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-const liste = (reponse) => (Array.isArray(reponse) ? reponse : reponse?.data ?? []);
-const formatPrice = (centimes) => EUR.format(centimes / 100);
-const eurosVersCentimes = (texte) => {
-    const propre = String(texte).trim().replace(',', '.');
-    if (propre === '') return null;
-    const valeur = Number(propre);
-    if (!Number.isFinite(valeur) || valeur < 0) return null;
-    return Math.round(valeur * 100);
-};
-const centimesVersEuros = (centimes) => (centimes / 100).toFixed(2).replace('.', ',');
-
-let timerToast;
-function toast(texte) {
-    const t = $('toast');
-    t.textContent = texte;
-    t.classList.add('visible');
-    clearTimeout(timerToast);
-    timerToast = setTimeout(() => t.classList.remove('visible'), 2500);
-}
-
-//formate un message d'erreur lisible à partir de la réponse API et du code HTML
-function messageErreur(donnees, statut) {
-    const detail = donnees?.detail;
-    if (typeof detail === 'string') return detail;
-    if (Array.isArray(detail) && detail.length) return detail.map((d) => d.msg).join(' ');
-    return donnees?.message || `Erreur ${statut}`;
-}
-
-// Appel générique à l'API et renvoie du JSON ou lève une erreur
-async function appel(route, { method = 'GET', corps } = {}) {
-    const entetes = { 'Content-type': 'application/json' };
-    const token = sessionStorage.getItem('token');
-    if (token) entetes.Authorization = `Bearer ${token}`;
-
-    let reponse;
-    try {
-        reponse = await fetch(API_URL + route, {
-            method,
-            headers: entetes,
-            body: corps ? JSON.stringify(corps) : undefined
-        });
-    }
-    catch {
-        throw new Error('Serveur injoignable, réessayez plus tard.');
-    }
-
-    let donnees = null;
-    try {
-        donnees = await reponse.json();
-    }
-    catch {
-        /* Réponse sans contenu (par exemple 204) */
-    }
-    if (!reponse.ok) {
-        if (reponse.status === 401 && token) {
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('userName');
-            sessionStorage.removeItem('doitChangerMdp');
-            throw new Error('Session expirée, reconnectez-vous.');
-        }
-        throw new Error(messageErreur(donnees, reponse.status));
-    }
-    return donnees;
-}
-
-// *************************************
 // État et normalisation du catalogue
 // *************************************
 
@@ -90,28 +7,6 @@ let onglet = 'products';
 let enEdition = null;
 let stockCible = null;
 let isAdmin = false;
-
-//Formate la structure d'un produit ou d'un menu recu par l'API
-function normaliser(item) {
-    return {
-        id: item.id,
-        name: item.name,
-        description: item.description ?? '',
-        price: Number(item.price),
-        stock: Number(item.quantity ?? 0),
-        available: item.available !== false,
-        composition: item.products ?? []
-    };
-}
-
-// Indique si un article est diponible ou non
-const commandable = (item) => item.available && item.stock > 0;
-
-//Renvoie l'état de l'article (dispo, pas dispo)
-function libelleStatut(item) {
-    if (!item.available) return 'Indisponible';
-    return item.stock > 0 ? 'Disponible' : 'Rupture de stock';
-}
 
 // *************************************
 // Affichage des produits et des menus
@@ -367,7 +262,7 @@ $('form-stock').addEventListener('submit', async (e) => {
 });
 
 // *********************************
-// Navigation et comportement commun
+// Navigation et vérifiaction admin
 // *********************************
 
 $('onglet-products').addEventListener('click', () => changerOnglet('products'));
@@ -390,9 +285,6 @@ document.querySelectorAll('dialog').forEach((d) => {
     });
 });
 
-// *************************************
-// Vérification de la session administrateur
-// *************************************
 
 // Verifie que l'utilisateur est connecté et est admin
 async function verifierAdmin() {
@@ -423,4 +315,5 @@ async function demarrer() {
     const autorise = await verifierAdmin();
     if (autorise) await chargerCatalogue();
 }
+
 demarrer();
