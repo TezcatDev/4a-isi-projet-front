@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Valider la commande - POL-Eat-Heck</title>
+</head>
+
+<body>
+    <header class="topbar">
+        <a class="btn-bar" href="index.html">Catalogue</a>
+        <h1>Pol-Eat-Heck</h1>
+        <nav aria-label="Navigation">
+            <a class="onglet" href="panier.html">Retour au panier</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <section class="auth-panel" aria-labelledby="titre-commande">
+            <h2 id="titre-commande">Confirmation de la commande</h2>
+            <p class="message" id="msg-commande" role="alert"></p>
+            <p id="commande-vide" hidden>Votre panier est vide.</p>
+            <ul class="list-panier" id="commande-liste"></ul>
+            <p class="total" id="commande-total-ligne">Total indicatif : <span id="commande-total"></span></p>
+            <p class="info">Le prix définitif est recalculé par le serveur lors de l’envoi de la commande.</p>
+            <div class="actions">
+                <a class="btn secondaire" href="panier.html">Modifier le panier</a>
+                <button type="button" class="btn" id="btn-confirmer">Confirmer la commande</button>
+            </div>
+            <p class="bas"><a class="lien" href="connexion.html">Se connecter</a></p>
+        </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="commande.js"></script>
+</body>
+
+</html>

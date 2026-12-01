@@ -12,10 +12,8 @@ L'ensemble des autres dépots du projet est disponible sur Github:
 Assurez vous d'abord que le **back-end** est bien lancé (par default sur `http://localhost:3000/api`)
 
 ```bash
-# Option 1 : Avec l'extension live Server sur VS Code 
-
-# Option 2 : Vie un serveur local Python
-python -m http.server 8000
+#A partir d'un serveur local Python
+python -m http.server 5500
 ```
 
 Ouvrez ensuite  votre navigateur a l'adresse indiquée (ex : `http://127.0.01:5500` ou `http://localhost:8000`).
